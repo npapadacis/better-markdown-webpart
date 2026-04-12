@@ -91,9 +91,9 @@ export class FileSourceManager {
         console.log('📡 Setting up auto-refresh subscription for:', fileUrl);
         this.options.sharePointService.subscribeToFileChanges(fileUrl, autoRefreshCallback);
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error loading selected file:', error);
-      alert(`Failed to load file: ${error.message}`);
+      alert(`Failed to load file: ${(error as Error).message}`);
     }
   }
 
@@ -144,9 +144,9 @@ export class FileSourceManager {
 
       this.options.onContentLoaded(content, metadata);
 
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error loading from URL:', error);
-      alert(`Failed to load from URL: ${error.message}`);
+      alert(`Failed to load from URL: ${(error as Error).message}`);
     }
   }
 

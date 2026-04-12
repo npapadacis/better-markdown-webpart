@@ -181,7 +181,8 @@ export class PropertyPaneDetector {
   public addPropertyPaneStateClass(elements: NodeListOf<Element>, className: string): void {
     const isPropertyPaneOpen = this.isPropertyPaneOpen();
     
-    elements.forEach((element: HTMLElement) => {
+    elements.forEach((el: Element) => {
+      const element = el as HTMLElement;
       if (isPropertyPaneOpen) {
         element.classList.add(className);
       } else {

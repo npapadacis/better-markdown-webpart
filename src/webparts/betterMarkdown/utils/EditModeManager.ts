@@ -444,11 +444,12 @@ export class EditModeManager {
     const tocElements = domElement.querySelectorAll('.' + this.options.styles.tocSidebar);
     console.log('📍 EditMode: Found TOC elements:', tocElements.length);
     
-    tocElements.forEach((element: HTMLElement, index) => {
+    tocElements.forEach((el: Element, index) => {
+      const element = el as HTMLElement;
       // Check if state actually changed to prevent unnecessary updates
       const hasPropertyPaneClass = element.classList.contains(this.options.styles.propertyPaneOpen);
       const shouldHaveClass = isPropertyPaneOpen;
-      
+
       if (hasPropertyPaneClass === shouldHaveClass) {
         console.log(`📍 EditMode: Element ${index} already in correct state, skipping`);
         return;

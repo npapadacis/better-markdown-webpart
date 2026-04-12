@@ -227,7 +227,7 @@ export default class BetterMarkdownWebPart extends BaseClientSideWebPart<IBetter
       sharePointService: this.sharePointService,
       onContentLoaded: (content: string, metadata: IFileMetadata | null, lastModified?: string) => {
         this.properties.markdownContent = content;
-        this.properties.fileMetadata = metadata;
+        this.properties.fileMetadata = metadata ?? undefined;
         this.properties.lastModified = lastModified;
         this.render();
       },
@@ -258,11 +258,12 @@ export default class BetterMarkdownWebPart extends BaseClientSideWebPart<IBetter
     const tocElements = this.domElement.querySelectorAll('.' + styles.tocSidebar);
     console.log('📍 WebPart: Found TOC elements:', tocElements.length);
     
-    tocElements.forEach((element: HTMLElement, index) => {
+    tocElements.forEach((el: Element, index) => {
+      const element = el as HTMLElement;
       // Check if state actually changed to prevent unnecessary updates
       const hasPropertyPaneClass = element.classList.contains(styles.propertyPaneOpen);
       const shouldHaveClass = isPropertyPaneOpen;
-      
+
       if (hasPropertyPaneClass === shouldHaveClass) {
         console.log(`📍 WebPart: Element ${index} already in correct state, skipping`);
         return;
@@ -358,7 +359,7 @@ export default class BetterMarkdownWebPart extends BaseClientSideWebPart<IBetter
         // Update metadata if user accepted the change
         if (!this.editModeManager.hasUnsavedEdits()) {
           this.properties.markdownContent = content;
-          this.properties.fileMetadata = metadata;
+          this.properties.fileMetadata = metadata ?? undefined;
           this.properties.lastModified = metadata?.timeLastModified;
         }
         return;
@@ -370,7 +371,7 @@ export default class BetterMarkdownWebPart extends BaseClientSideWebPart<IBetter
       const metadata = await this.sharePointService.getFileMetadata(fileUrl);
 
       this.properties.markdownContent = content;
-      this.properties.fileMetadata = metadata;
+      this.properties.fileMetadata = metadata ?? undefined;
       this.properties.lastModified = metadata?.timeLastModified;
 
       console.log('📄 File reloaded successfully, re-rendering...');
@@ -428,13 +429,13 @@ export default class BetterMarkdownWebPart extends BaseClientSideWebPart<IBetter
         // Update last modified timestamp
         const metadata = await this.sharePointService.getFileMetadata(fileUrl);
         this.properties.lastModified = metadata?.timeLastModified;
-        this.properties.fileMetadata = metadata;
+        this.properties.fileMetadata = metadata ?? undefined;
       }
 
       return success;
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error saving to SharePoint:', error);
-      alert(`Failed to save to SharePoint: ${error.message}`);
+      alert(`Failed to save to SharePoint: ${(error as Error).message}`);
       return false;
     }
   }

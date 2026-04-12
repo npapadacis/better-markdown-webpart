@@ -7,7 +7,7 @@
       "@microsoft/microsoft-graph-client": "3.0.2",
       "@microsoft/teams-js": "2.24.0"
     },
-    "version": "1.20.0",
+    "version": "1.22.2",
     "libraryName": "better-markdown-webpart",
     "libraryId": "12c2c723-8a78-454a-ae39-e13c7294c04c",
     "environment": "spo",
