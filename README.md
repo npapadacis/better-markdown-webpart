@@ -66,17 +66,31 @@ See **[QUICK_START.md](./QUICK_START.md)** for detailed installation and deploym
 ### Installation
 
 ```bash
-# Clone or download the repository
+# Clone the repository
+git clone https://github.com/Estyn/better-markdown-webpart.git
 cd better-markdown-webpart
 
 # Install dependencies
-npm install
+npm install --force
 
-# Trust development certificate (first time only)
-gulp trust-dev-cert
+# Trust development certificate (first time only, requires sudo)
+npx spfx-dev-cert --install
+```
 
-# Start local development server
-gulp serve
+> **Note:** `npm install` requires `--force` due to a peer dependency conflict in the SPFx 1.22 Heft build rig. This is a known issue and does not affect the build or runtime.
+
+### Local Development
+
+Set your tenant in `config/serve.json`:
+```json
+{
+  "initialPage": "https://yourtenant.sharepoint.com/_layouts/workbench.aspx"
+}
+```
+
+Then start the dev server:
+```bash
+npm start
 ```
 
 ### Build and Deploy
@@ -86,8 +100,19 @@ gulp serve
 npm run package
 
 # The .sppkg file will be in sharepoint/solution/
-# Upload to your SharePoint App Catalog
 ```
+
+1. Go to your **SharePoint App Catalog** (`https://<tenant>.sharepoint.com/sites/appcatalog`)
+2. Navigate to **Apps for SharePoint**
+3. Upload `sharepoint/solution/better-markdown-webpart.sppkg`
+4. Check **"Make this solution available to all sites"**
+5. Click **Deploy**
+
+### Add to a Page
+
+1. Edit any SharePoint page
+2. Add a web part and search for **"Better Markdown"**
+3. Configure via the property pane (content source, toggle features, theme)
 
 ## 📚 Usage Examples
 
@@ -617,15 +642,15 @@ content = content.replace(
 | Package | Version | Purpose |
 |---------|---------|---------|
 | markdown-it | 13.0.2 | Core markdown parser |
-| markdown-it-attrs | 4.1.6 | Attribute support |
+| markdown-it-attrs | 4.3.1 | Attribute support |
 | markdown-it-footnote | 3.0.3 | Footnote support |
 | markdown-it-emoji | 2.0.2 | Emoji rendering |
 | markdown-it-anchor | 8.6.7 | Heading anchors |
 | markdown-it-table-of-contents | 0.6.0 | TOC generation |
 | markdown-it-multimd-table | 4.2.3 | Advanced tables |
-| highlight.js | 11.9.0 | Syntax highlighting |
-| katex | 0.16.9 | Math rendering |
-| mermaid | 11.12.0 (CDN) | Diagram generation |
+| highlight.js | 11.11.1 | Syntax highlighting |
+| katex | 0.16.45 | Math rendering |
+| mermaid | 11.12.0 | Diagram generation |
 
 All dependencies use permissive licenses (MIT/BSD).
 
@@ -655,20 +680,17 @@ src/webparts/betterMarkdown/
 
 ```bash
 # Development
-gulp serve                    # Start dev server
-gulp serve --nobrowser       # Start without opening browser
+npm start                    # Start dev server (Heft)
 
 # Production build
-gulp clean                   # Clean previous build
-gulp build                   # Build project
-gulp bundle --ship           # Create production bundle
-gulp package-solution --ship # Create .sppkg package
+npm run clean                # Clean previous build
+npm run build                # Build project
 
-# Combined
-npm run package              # Build + bundle + package
+# Package for deployment
+npm run package              # Build + test + create .sppkg package
 
 # Testing
-gulp test                    # Run tests (if configured)
+npm test                     # Run tests (if configured)
 ```
 
 ### Debugging
@@ -691,7 +713,7 @@ console.log('Rendered HTML:', html);
 To customize and extend:
 
 1. Make changes to source files
-2. Test locally with `gulp serve`
+2. Test locally with `npm start`
 3. Update version numbers in:
    - `package.json`
    - `config/package-solution.json`
@@ -718,9 +740,9 @@ Ensure compliance with all licenses for production use.
 - Verify the web part is available in the toolbox
 
 **Mermaid diagrams not rendering**
-- Check browser console for CDN errors
-- Verify internet connectivity (CDN required)
+- Check browser console for JavaScript errors
 - Try different Mermaid syntax
+- Verify "Enable Mermaid Diagrams" is turned on in web part properties
 
 **Math equations showing as plain text**
 - Ensure KaTeX CSS is loading

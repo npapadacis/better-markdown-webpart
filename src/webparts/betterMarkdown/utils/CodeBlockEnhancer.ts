@@ -13,7 +13,8 @@ export class CodeBlockEnhancer {
     const codeToolbars = containerElement.querySelectorAll('.' + this.styleClasses.codeToolbar);
     console.log('📋 CodeBlockEnhancer: Found code toolbars:', codeToolbars.length);
     
-    codeToolbars.forEach((toolbar: HTMLElement, index) => {
+    codeToolbars.forEach((el: Element, index) => {
+      const toolbar = el as HTMLElement;
       console.log(`📋 CodeBlockEnhancer: Processing toolbar ${index}:`, toolbar);
       const copyButton = toolbar.querySelector('button');
       console.log(`📋 CodeBlockEnhancer: Found button in toolbar ${index}:`, copyButton);

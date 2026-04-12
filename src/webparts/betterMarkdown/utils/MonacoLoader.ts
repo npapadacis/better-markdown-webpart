@@ -64,6 +64,8 @@ export class MonacoLoader {
       // Create loader script for Monaco Editor
       const loaderScript = document.createElement('script');
       loaderScript.src = 'https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs/loader.js';
+      loaderScript.integrity = 'sha384-xgEbYcV8275+SHiNp4AAv+asZ3e4k7NaDCajMhLZ0SwIeDHKG1huHcccDfFQW5KQ';
+      loaderScript.crossOrigin = 'anonymous';
       loaderScript.async = true;
       
       loaderScript.onload = () => {

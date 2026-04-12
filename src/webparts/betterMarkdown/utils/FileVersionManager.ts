@@ -39,9 +39,9 @@ export class FileVersionManager {
       // Set up event handlers
       this.setupModalHandlers(modal, versions);
 
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error showing version history:', error);
-      alert(`Failed to load version history: ${error.message}`);
+      alert(`Failed to load version history: ${(error as Error).message}`);
     }
   }
 
