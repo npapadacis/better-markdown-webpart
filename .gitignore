@@ -3,6 +3,7 @@
 # Build output
 dist/
 lib/
+lib-commonjs/
 release/
 temp/
 .heft/
@@ -50,6 +51,9 @@ obj/
 .env
 .env.local
 .env.*.local
+
+# Local serve config (contains tenant URL)
+config/serve.json
 
 # Generated TypeScript files
 *.resx.ts
