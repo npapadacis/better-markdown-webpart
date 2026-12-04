@@ -1,3 +1,16 @@
+/**
+ * MermaidRenderer.ts
+ *
+ * Original work: Copyright (c) 2025 Nath Papadacis - MIT License (see LICENSE).
+ * Modified by: Colin Bitterfield
+ * Email: colin.bitterfield@templeofepiphany.com
+ * Date Created: 2025 (upstream)
+ * Date Updated: 2026-12-03
+ * Version: 1.0.4
+ *
+ * Changelog:
+ * 1.0.4 (2026-12-03): Render each diagram from its stored source (data-mermaid-source) and mark it rendered, so a re-render or a page-wide mermaid.run() never feeds generated SVG back into Mermaid. Fixes "Syntax error in text" and "Maximum text size in diagram exceeded" after refresh (upstream issue #2).
+ */
 declare const mermaid: any;
 
 export class MermaidRenderer {
@@ -166,7 +179,9 @@ export class MermaidRenderer {
     console.log('🎨 Container innerHTML length:', containerElement.innerHTML.length);
     console.log('🎨 Container has .mermaid class elements:', containerElement.innerHTML.includes('class="mermaid"'));
 
-    const mermaidElements = containerElement.querySelectorAll('.mermaid');
+    // ".bm-mermaid" is what MarkdownProcessor emits; "pre.mermaid" is kept so content
+    // rendered by an older build of this web part still draws until it is re-saved.
+    const mermaidElements = containerElement.querySelectorAll('pre.bm-mermaid, pre.mermaid');
     console.log('🎨 Found mermaid elements:', mermaidElements.length);
     
     // Log details about each element found
@@ -214,15 +229,26 @@ export class MermaidRenderer {
     
     for (let i = 0; i < mermaidElements.length; i++) {
       const element = mermaidElements[i] as HTMLElement;
-      const code = element.textContent || '';
 
-      // Skip elements that have already been rendered (contain SVG)
-      if (code.includes('<svg') || code.includes('#mermaid-') && code.includes('-svg{')) {
+      // Already drawn by this web part: never feed the SVG back into Mermaid.
+      if (element.getAttribute('data-bm-rendered') === 'true') {
         console.log(`⏭️ Skipping diagram ${i + 1}: already rendered`);
         continue;
       }
 
-      const id = element.id || `mermaid-${i}-${Date.now()}`;
+      // Capture the diagram text once, before anything replaces the element's content.
+      // Everything after this reads the stored source, never the element's current HTML.
+      if (!element.hasAttribute('data-mermaid-source')) {
+        element.setAttribute('data-mermaid-source', element.textContent || '');
+      }
+      const code = element.getAttribute('data-mermaid-source') || '';
+
+      // Take legacy elements out of reach of any page-wide mermaid.run() sweep.
+      element.classList.remove('mermaid');
+      element.classList.add('bm-mermaid');
+      element.removeAttribute('data-processed');
+
+      const id = element.id || `bm-mermaid-${i}-${Date.now()}`;
       console.log(`🎨 Rendering diagram ${i + 1}:`, { id, codeLength: code.length });
 
       try {
@@ -230,11 +256,16 @@ export class MermaidRenderer {
         if (mermaidInstance.render) {
           const result = await mermaidInstance.render(id + '-svg', code);
           element.innerHTML = result.svg;
+          if (result.bindFunctions) {
+            result.bindFunctions(element);
+          }
+          element.setAttribute('data-bm-rendered', 'true');
           console.log(`✅ Successfully rendered diagram ${i + 1}`);
         } else if (mermaidInstance.mermaidAPI && mermaidInstance.mermaidAPI.render) {
           // Fallback for older versions
           const result = await mermaidInstance.mermaidAPI.render(id + '-svg', code);
-          element.innerHTML = result;
+          element.innerHTML = typeof result === 'string' ? result : result.svg;
+          element.setAttribute('data-bm-rendered', 'true');
           console.log(`✅ Successfully rendered diagram ${i + 1} (legacy API)`);
         } else {
           throw new Error('No suitable render method found on mermaid instance');
@@ -243,6 +274,12 @@ export class MermaidRenderer {
         const errorMsg = (e as Error).message || 'Unknown error';
         console.error(`❌ Error rendering diagram ${i + 1}:`, e);
         element.innerHTML = `<div class="${errorStyleClass}">Error rendering diagram: ${errorMsg}</div>`;
+      } finally {
+        // Mermaid leaves a temporary "d<id>" node in <body> when a render throws.
+        const leftover = document.getElementById('d' + id + '-svg');
+        if (leftover && leftover.parentNode) {
+          leftover.parentNode.removeChild(leftover);
+        }
       }
     }
   }

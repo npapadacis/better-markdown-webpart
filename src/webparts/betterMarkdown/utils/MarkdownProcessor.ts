@@ -1,3 +1,16 @@
+/**
+ * MarkdownProcessor.ts
+ *
+ * Original work: Copyright (c) 2025 Nath Papadacis - MIT License (see LICENSE).
+ * Modified by: Colin Bitterfield
+ * Email: colin.bitterfield@templeofepiphany.com
+ * Date Created: 2025 (upstream)
+ * Date Updated: 2026-12-03
+ * Version: 1.0.4
+ *
+ * Changelog:
+ * 1.0.4 (2026-12-03): Emit Mermaid blocks as pre.bm-mermaid with the source in data-mermaid-source, instead of pre.mermaid, so other Mermaid instances on the page do not re-process them (upstream issue #2).
+ */
 import { escape } from '@microsoft/sp-lodash-subset';
 
 // Use require for better compatibility with SPFx
@@ -301,13 +314,17 @@ export class MarkdownProcessor {
       
       if (info === 'mermaid') {
         const code = token.content;
-        const id = 'mermaid-' + Math.random().toString(36).substr(2, 9);
-        
+        const id = 'bm-mermaid-' + Math.random().toString(36).substr(2, 9);
+
         console.log('📝 MarkdownProcessor: Creating mermaid element', { id, codeLength: code.length });
-        
-        // Always create the mermaid element, regardless of library availability
-        // The renderer will handle the actual rendering when mermaid is ready
-        return `<div class="${this.options.styleClasses.mermaidContainer}"><pre class="mermaid" id="${id}">${escape(code)}</pre></div>`;
+
+        // Always create the mermaid element, regardless of library availability.
+        // The class is deliberately NOT "mermaid": any other Mermaid instance on the
+        // page (SharePoint loads its own) sweeps ".mermaid" elements with mermaid.run()
+        // and re-renders our finished SVG as diagram text, breaking every diagram.
+        // The original source is kept in data-mermaid-source so every render, and
+        // every re-render after a refresh or resize, starts from the diagram text.
+        return `<div class="${this.options.styleClasses.mermaidContainer}"><pre class="bm-mermaid" id="${id}" data-mermaid-source="${escape(code)}">${escape(code)}</pre></div>`;
       }
       
       return defaultFenceRenderer(tokens, idx, options, env, self);
